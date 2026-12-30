@@ -57,6 +57,34 @@ nav a .arrow{margin-left:auto;color:#90a4ae;font-size:26px;font-weight:900}
     <a class="m5" href="shadowing.html" target="_blank" rel="noopener"><span class="num">5</span>跟讀練習<span class="arrow">›</span></a>
   </nav>
   <p class="rhyme">秀才！秀才！騎馬瓏瓏來。<br>佇馬頂，跋落來；跋一下，真厲害。</p>
+<div data-visitor-counter="siu-tsai-kua" style="font-size:14px;color:#5d4037;text-align:center;margin-top:10px;opacity:.85">瀏覽人數：<span data-visitor-count>…</span></div>
+<script>
+(function(){
+  var el=document.querySelector('[data-visitor-counter="siu-tsai-kua"] [data-visitor-count]');
+  if(!el)return;
+  var counted=false;
+  try{counted=sessionStorage.getItem('vc-siu-tsai-kua')==='1';}catch(e){}
+  var mode=counted?'get':'hit';
+  function show(v){el.textContent=Number(v).toLocaleString('zh-TW');try{sessionStorage.setItem('vc-siu-tsai-kua','1');}catch(e){}}
+  function fail(){var box=el.closest('[data-visitor-counter]');if(box)box.style.display='none';}
+  function getJson(url){
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
+    return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    });
+  }
+  getJson('https://abacus.jasoncameron.dev/'+mode+'/sapspopo-cloud.github.io/siu-tsai-kua')
+    .then(function(d){if(d&&d.value!=null)show(d.value);else throw new Error('no value');})
+    .catch(function(){
+      getJson('https://countapi.mileshilliard.com/api/v1/'+mode+'/sapspopo-cloud-siu-tsai-kua')
+        .then(function(d){if(d&&d.value!=null)show(d.value);else fail();})
+        .catch(fail);
+    });
+})();
+</script>
 </div>
 </body>
 </html>
