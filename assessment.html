@@ -31,7 +31,7 @@ footer{text-align:center;padding:20px;color:#dbe7f7}
 <div id="quiz"></div>
 <button class="big" id="submitBtn">交卷，看成績</button>
 <div class="card" id="result"><h2>《秀才歌》線上評量成績單</h2><p id="who"></p><div class="score" id="score"></div><p id="comment"></p><p>製作人：薛奕龍</p>
-<div class="row"><button onclick="window.print()">列印成績單</button><button id="dl">下載成績單</button><button onclick="location.reload()">再做一次</button></div></div>
+<div class="row"><button id="dl">下載成績單（PNG圖）</button><button onclick="location.reload()">再做一次</button></div></div>
 </main><footer>《秀才歌》金門話唸謠・製作人：薛奕龍</footer>
 <script>
 const V=[
@@ -81,8 +81,8 @@ Q.forEach((q,qi)=>{
 document.getElementById('submitBtn').onclick=()=>{
  const un=chosen.filter(c=>c===null).length;
  if(un>0&&!confirm(`還有 ${un} 題沒作答，確定要交卷嗎？`))return;
- let right=0;
- Q.forEach((q,qi)=>{const ok=chosen[qi]===q.ans;if(ok)right++;
+ let right=0;const secRight={};
+ Q.forEach((q,qi)=>{const ok=chosen[qi]===q.ans;if(ok){right++;secRight[q.sec]=(secRight[q.sec]||0)+1;}
   q.el.querySelectorAll('.opt').forEach(b=>{const v=+b.dataset.val;
    b.classList.remove('sel');
    if(v===q.ans)b.classList.add('right');else if(v===chosen[qi])b.classList.add('wrong');});
@@ -93,11 +93,77 @@ document.getElementById('submitBtn').onclick=()=>{
   [document.getElementById('school').value,document.getElementById('klass').value,document.getElementById('name').value].filter(Boolean).join('　')||'（未填學校班級姓名）';
  document.getElementById('score').textContent=score+' 分';
  document.getElementById('comment').textContent=`答對 ${right} / ${Q.length} 題。`+
-  (score>=90?'真𠢕！秀才騎馬瓏瓏來，共你拍噗仔。':score>=70?'不錯！閣聽一遍唸謠，會閣較𠢕。':'沒關係，轉去玩遊戲、聽唸謠，閣來挑戰一遍。');
+  (score>=90?'真厲害！秀才騎馬瓏瓏來，共你拍噗仔。':score>=70?'不錯！閣聽一遍唸謠，會閣較厲害。':'沒關係，轉去玩遊戲、聽唸謠，閣來挑戰一遍。');
  const r=document.getElementById('result');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
  document.getElementById('dl').onclick=()=>{
-  const txt=`秀才歌・線上評量成績單\n${document.getElementById('who').textContent}\n成績：${score} 分（答對 ${right}/${Q.length} 題）\n製作人：薛奕龍\n`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
-  a.download='秀才歌-線上評量成績單.txt';a.click();};
+  const who=document.getElementById('who').textContent;
+  const comment=document.getElementById('comment').textContent;
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');
+  const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  // sky / paper
+  const g=x.createLinearGradient(0,0,0,1754);g.addColorStop(0,'#aee3f5');g.addColorStop(.45,'#fff3d6');g.addColorStop(1,'#ffe3b3');
+  x.fillStyle=g;x.fillRect(0,0,1240,1754);
+  // sun + clouds
+  x.fillStyle='#ffb703';x.beginPath();x.arc(1080,170,78,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.9)';
+  [[180,150,70],[260,140,55],[900,120,60],[980,130,45]].forEach(([cx,cy,r])=>{x.beginPath();x.arc(cx,cy,r,0,7);x.fill();});
+  // hills + ground
+  x.fillStyle='#7fb069';x.beginPath();x.ellipse(180,1620,520,240,0,Math.PI,0);x.fill();
+  x.fillStyle='#588157';x.beginPath();x.ellipse(1080,1660,560,260,0,Math.PI,0);x.fill();
+  x.fillStyle='#f4d58d';x.fillRect(0,1560,1240,194);
+  // red-brick houses
+  function house(hx,hy,s){x.fillStyle='#fff8e7';x.fillRect(hx,hy,180*s,150*s);
+   x.fillStyle='#b23a2e';x.beginPath();x.moveTo(hx-20*s,hy);x.lineTo(hx+90*s,hy-80*s);x.lineTo(hx+200*s,hy);x.closePath();x.fill();
+   x.fillStyle='#7a2e22';x.fillRect(hx+70*s,hy+70*s,45*s,80*s);
+   x.fillStyle='#457b9d';x.fillRect(hx+15*s,hy+35*s,38*s,38*s);x.fillRect(hx+128*s,hy+35*s,38*s,38*s);}
+  house(70,1380,1);house(970,1400,.9);
+  // horse + scholar (emoji illustration)
+  x.font='190px '+F;x.textAlign='center';x.fillText('🐴',620,1555);
+  x.font='110px '+F;x.fillText('🎓',620,1395);
+  x.font='64px '+F;x.fillText('🔔',760,1435);x.fillText('🔔',485,1435);
+  // double border frame
+  x.strokeStyle='#b23a2e';x.lineWidth=18;x.strokeRect(36,36,1168,1682);
+  x.strokeStyle='#ffb703';x.lineWidth=6;x.strokeRect(72,72,1096,1610);
+  // corner ornaments
+  x.fillStyle='#b23a2e';x.font='54px '+F;
+  [[110,130],[1130,130],[110,1660],[1130,1660]].forEach(([cx,cy])=>x.fillText('✿',cx,cy));
+  // title
+  x.fillStyle='#17365d';x.font='900 96px '+F;x.fillText('《秀才歌》',620,250);
+  x.font='800 58px '+F;x.fillStyle='#b23a2e';x.fillText('線上評量成績單',620,335);
+  x.font='600 36px '+F;x.fillStyle='#5b6b82';x.fillText('金門話唸謠・秀才騎馬瓏瓏來',620,398);
+  // white card
+  x.fillStyle='rgba(255,248,231,.96)';
+  x.beginPath();x.roundRect(150,450,940,830,36);x.fill();
+  x.strokeStyle='#d8c9a3';x.lineWidth=4;x.stroke();
+  x.fillStyle='#17365d';x.font='800 46px '+F;
+  const whoLines=who.length>18?[who.slice(0,18),who.slice(18)]:[who];
+  whoLines.forEach((t,i)=>x.fillText(t,620,545+i*58));
+  // score circle
+  const cy=whoLines.length>1?770:740;
+  x.fillStyle='#e76f51';x.beginPath();x.arc(620,cy,150,0,7);x.fill();
+  x.strokeStyle='#ffb703';x.lineWidth=10;x.stroke();
+  x.fillStyle='#fff';x.font='900 104px '+F;x.fillText(score+'',620,cy+22);
+  x.font='800 40px '+F;x.fillText('分',620,cy+82);
+  // stars by score
+  const stars=score>=90?5:score>=75?4:score>=60?3:score>=40?2:1;
+  x.font='76px '+F;x.fillText('⭐'.repeat(stars)+'☆'.repeat(5-stars),620,cy+245);
+  x.fillStyle='#17365d';x.font='800 42px '+F;
+  x.fillText(`答對 ${right} / ${Q.length} 題`,620,cy+320);
+  // section scores
+  x.font='700 38px '+F;x.fillStyle='#457b9d';
+  const secs=['一、聽音選詞','二、語詞意思配對','三、唸謠填空'];
+  secs.forEach((s2,i)=>x.fillText(`${s2}　${secRight[s2]||0} / 5`,620,cy+390+i*56));
+  // comment (wrap)
+  x.fillStyle='#17365d';x.font='700 38px '+F;
+  const words=comment.replace(/^答對[^。]*。/,'');let line='',ly=1350;
+  for(const ch of words){if(x.measureText(line+ch).width>900){x.fillText(line,620,ly);ly+=52;line=ch;}else line+=ch;}
+  if(line)x.fillText(line,620,ly);
+  // producer + date
+  x.font='800 42px '+F;x.fillStyle='#b23a2e';x.fillText('製作人：薛奕龍',620,1665);
+  const d=new Date();x.font='600 32px '+F;x.fillStyle='#5b6b82';
+  x.fillText(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,620,1605);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+   a.download='秀才歌-線上評量成績單.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);},'image/png');
+ };
 };
 </script></body></html>

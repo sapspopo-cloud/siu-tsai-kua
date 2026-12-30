@@ -47,7 +47,7 @@ LINES.forEach(L=>{
   <button class="compare" type="button" disabled>🔁 老師→自己對照</button>
  </div><div class="status"></div>
  <div class="rate">我唸得按怎？自己評看覓：<div class="stars">
-  <button type="button">⭐ 閣練習</button><button type="button">⭐⭐ 袂䆀</button><button type="button">⭐⭐⭐ 真𠢕</button>
+  <button type="button">⭐ 閣練習</button><button type="button">⭐⭐ 袂䆀</button><button type="button">⭐⭐⭐ 真厲害</button>
  </div></div>`;
  main.appendChild(card);
  const spans=card.querySelectorAll('.line span'),status=card.querySelector('.status');
@@ -90,6 +90,6 @@ LINES.forEach(L=>{
    status.textContent='換聽你的聲音，對照看覓佗位無仝。';});};
  card.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{
   card.querySelectorAll('.stars button').forEach(x=>x.classList.toggle('sel',x===b));
-  status.textContent='評好了：'+b.textContent+'。閣聽老師一遍，會愈唸愈𠢕。';});
+  status.textContent='評好了：'+b.textContent+'。閣聽老師一遍，會愈唸愈厲害。';});
 });
 </script></body></html>
