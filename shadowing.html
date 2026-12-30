@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>秀才歌｜跟讀練習</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#1d3557;color:#fff8e7}
+header{text-align:center;padding:28px 16px 8px}h1{margin:0;font-size:clamp(34px,8vw,54px);letter-spacing:.1em}.sub{color:#ffe9a8;margin-top:8px;font-size:18px;line-height:1.7}.prod{margin-top:6px;color:#dbe7f7}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff8e7;color:#17365d;border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 8px 24px #0006}
+.num{color:#e76f51;font-weight:900}
+.line{font-size:clamp(26px,6vw,38px);font-weight:900;line-height:1.8;margin:8px 0}
+.line span{transition:color .15s,background .15s;border-radius:6px;padding:0 1px}
+.line span.on{color:#e76f51;background:#ffe9a8}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{border:none;border-radius:999px;padding:13px 20px;font-size:17px;font-weight:800;cursor:pointer}
+.teacher{background:#ffb703;color:#17365d}.rec{background:#e63946;color:#fff}.rec.ing{background:#17365d}
+.mine{background:#2a9d8f;color:#fff}.mine:disabled{background:#b9c4ce;cursor:not-allowed}
+.compare{background:#457b9d;color:#fff}.compare:disabled{background:#b9c4ce;cursor:not-allowed}
+.rate{margin-top:16px;font-weight:800}.stars button{background:#fff;border:3px solid #d8c9a3;font-size:20px;margin:6px 6px 0 0;color:#17365d}
+.stars button.sel{border-color:#ffb703;background:#fff3d6}
+.status{margin-top:10px;color:#5b6b82;min-height:24px}
+footer{text-align:center;padding:20px;color:#dbe7f7;line-height:1.8}
+</style></head><body>
+<header><h1>秀才歌・跟讀練習</h1>
+<div class="sub">金門話唸謠｜先聽老師唸，閣錄自己的聲音，兩邊對照聽看覓。<br>你的錄音只留在這台裝置，不會上傳。</div>
+<div class="prod">製作人：薛奕龍</div></header>
+<main id="cards"></main>
+<footer>秀才！秀才！騎馬瓏瓏來。逐家做齊來唸金門話！<br>製作人：薛奕龍</footer>
+<script>
+const LINES=[
+{n:"01",t:"秀才！秀才！騎馬瓏瓏來。"},
+{n:"02",t:"佇馬頂，跋落來；跋一下，真厲害。"},
+{n:"03",t:"喙齒痛，糊下頦；"},
+{n:"04",t:"目睭痛，糊目眉；"},
+{n:"05",t:"腹肚痛，糊肚臍；"},
+{n:"06",t:"即擺跋一下誠厲害。"},
+{n:"07",t:"秀才！秀才！騎馬瓏瓏來。佇馬頂，跋落來；跋一下，真厲害。喙齒痛，糊下頦；目睭痛，糊目眉；腹肚痛，糊肚臍；即擺跋一下誠厲害。",full:true}];
+const main=document.getElementById('cards');
+LINES.forEach(L=>{
+ const card=document.createElement('div');card.className='card';
+ const chars=[...L.t].map(c=>`<span>${c}</span>`).join('');
+ card.innerHTML=`<div class="num">${L.full?'全首跟讀':'第 '+L.n+' 句'}</div><div class="line">${chars}</div>
+ <div class="row">
+  <button class="teacher" type="button">🔊 聽老師唸</button>
+  <button class="rec" type="button">🎙 錄我的聲音</button>
+  <button class="mine" type="button" disabled>▶ 聽我的錄音</button>
+  <button class="compare" type="button" disabled>🔁 老師→自己對照</button>
+ </div><div class="status"></div>
+ <div class="rate">我唸得按怎？自己評看覓：<div class="stars">
+  <button type="button">⭐ 閣練習</button><button type="button">⭐⭐ 袂䆀</button><button type="button">⭐⭐⭐ 真𠢕</button>
+ </div></div>`;
+ main.appendChild(card);
+ const spans=card.querySelectorAll('.line span'),status=card.querySelector('.status');
+ const teacherBtn=card.querySelector('.teacher'),recBtn=card.querySelector('.rec'),
+       mineBtn=card.querySelector('.mine'),compareBtn=card.querySelector('.compare');
+ const audio=new Audio(`audio/${L.n}.mp3`);let timer=null,myAudio=null;
+ function playTeacher(after){
+  audio.currentTime=0;audio.play().catch(()=>{});
+  status.textContent='聽老師唸，目睭看字，喙綴咧唸…';
+  clearInterval(timer);
+  timer=setInterval(()=>{if(!audio.duration)return;
+   const k=Math.min(spans.length-1,Math.floor(audio.currentTime/audio.duration*spans.length));
+   spans.forEach((s,i)=>s.classList.toggle('on',i<=k));},80);
+  audio.onended=()=>{clearInterval(timer);spans.forEach(s=>s.classList.remove('on'));
+   if(after)after();else status.textContent='換你錄看覓！';};
+ }
+ teacherBtn.onclick=()=>playTeacher(null);
+ let recorder=null,chunks=[],myUrl=null;
+ recBtn.onclick=async()=>{
+  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){
+   status.textContent='這台裝置的瀏覽器不支援錄音，請換 Chrome 閣試。錄音只留在這台裝置，不會上傳。';return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   chunks=[];recorder=new MediaRecorder(stream);
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+    if(myUrl)URL.revokeObjectURL(myUrl);
+    myUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));
+    mineBtn.disabled=false;compareBtn.disabled=false;
+    recBtn.textContent='🎙 閣錄一遍';recBtn.classList.remove('ing');
+    status.textContent='錄好了！點「聽我的錄音」抑是「老師→自己對照」，兩邊對照聽。錄音只留在這台裝置，不會上傳。';};
+   recorder.start();recBtn.textContent='⏹ 停，錄好了';recBtn.classList.add('ing');
+   status.textContent='錄音中…大聲唸出來，唸完按停。';
+  }catch(e){status.textContent='麥克風打不開：請允許瀏覽器使用麥克風，閣試一遍。錄音只留在這台裝置，不會上傳。';}
+ };
+ mineBtn.onclick=()=>{if(myUrl){myAudio=new Audio(myUrl);myAudio.play().catch(()=>{});status.textContent='這是你的聲音，佮老師唸的仝款無？';}};
+ compareBtn.onclick=()=>{if(!myUrl)return;status.textContent='先聽老師，閣聽自己…';
+  playTeacher(()=>{myAudio=new Audio(myUrl);myAudio.play().catch(()=>{});
+   status.textContent='換聽你的聲音，對照看覓佗位無仝。';});};
+ card.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{
+  card.querySelectorAll('.stars button').forEach(x=>x.classList.toggle('sel',x===b));
+  status.textContent='評好了：'+b.textContent+'。閣聽老師一遍，會愈唸愈𠢕。';});
+});
+</script></body></html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>秀才歌｜線上評量</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#1d3557;color:#fff8e7}
+header{text-align:center;padding:28px 16px 8px}h1{margin:0;font-size:clamp(34px,8vw,54px);letter-spacing:.1em}.sub{color:#ffe9a8;margin-top:8px;font-size:18px}.prod{margin-top:6px;color:#dbe7f7}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff8e7;color:#17365d;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 8px 24px #0006}
+h2{margin:0 0 6px}.hint{color:#5b6b82;margin:0 0 14px}
+.q{border-top:2px dashed #d8c9a3;padding:16px 0}.q:first-of-type{border-top:none}
+.qtitle{font-size:20px;font-weight:800;margin-bottom:12px;line-height:1.7}
+.play{background:#ffb703;border:none;border-radius:999px;padding:12px 22px;font-size:18px;font-weight:800;cursor:pointer;color:#17365d}
+.opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.opt{flex:1 1 150px;max-width:260px;background:#fff;border:4px solid #d8c9a3;border-radius:16px;padding:18px 10px;cursor:pointer;font-size:24px;font-weight:800;color:#17365d;text-align:center}
+.opt small{display:block;font-size:15px;font-weight:600;color:#5b6b82;margin-top:4px}
+.opt.sel{border-color:#2a9d8f;background:#e6f6f3}
+.opt.right{border-color:#2a9d8f;background:#d9f2ec}.opt.wrong{border-color:#e63946;background:#fde3e5}
+.feedback{margin-top:10px;font-weight:800;display:none;line-height:1.7}
+input[type=text]{font-size:18px;padding:10px 14px;border-radius:10px;border:2px solid #d8c9a3;margin:4px 8px 4px 0;width:180px}
+.big{display:block;width:100%;padding:18px;border:none;border-radius:16px;background:#2a9d8f;color:#fff;font-size:24px;font-weight:900;cursor:pointer;margin:20px 0}
+#result{display:none;text-align:center}.score{font-size:64px;font-weight:900;color:#e76f51}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.row button{padding:14px 24px;border:none;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;background:#17365d;color:#fff}
+footer{text-align:center;padding:20px;color:#dbe7f7}
+@media print{body{background:#fff;color:#000}header,footer,.big,#quiz,.info,.row{display:none!important}.card{box-shadow:none;border:1px solid #999}main{max-width:100%}#result{display:block!important}}
+</style></head><body>
+<header><h1>秀才歌・線上評量</h1><div class="sub">金門話唸謠｜聽老師的聲音，想一想，再選答案</div><div class="prod">製作人：薛奕龍</div></header>
+<main>
+<div class="card info"><h2>我的資料</h2><p class="hint">先寫學校、班級佮姓名，成績單會顯示出來。</p>
+<input type="text" id="school" placeholder="學校"><input type="text" id="klass" placeholder="班級"><input type="text" id="name" placeholder="姓名"></div>
+<div id="quiz"></div>
+<button class="big" id="submitBtn">交卷，看成績</button>
+<div class="card" id="result"><h2>《秀才歌》線上評量成績單</h2><p id="who"></p><div class="score" id="score"></div><p id="comment"></p><p>製作人：薛奕龍</p>
+<div class="row"><button onclick="window.print()">列印成績單</button><button id="dl">下載成績單</button><button onclick="location.reload()">再做一次</button></div></div>
+</main><footer>《秀才歌》金門話唸謠・製作人：薛奕龍</footer>
+<script>
+const V=[
+{id:8,w:"秀才",p:"siù-tsâi",m:"古代的讀書人"},{id:9,w:"騎馬",p:"khiâ bé",m:"騎馬"},
+{id:10,w:"瓏瓏來",p:"lông-lông lâi",m:"鈴鐺響的聲音"},{id:11,w:"跋落來",p:"puàh-lòh-lâi",m:"跌下來"},
+{id:12,w:"真厲害",p:"tsin lī-hāi",m:"真厲害"},{id:13,w:"喙齒",p:"tshuì-khí",m:"牙齒"},
+{id:14,w:"下頦",p:"ē-hâi",m:"下巴"},{id:15,w:"目睭",p:"ba̍k-tsiu",m:"眼睛"},
+{id:16,w:"目眉",p:"ba̍k-bâi",m:"眉毛"},{id:17,w:"腹肚",p:"pak-tóo",m:"肚子"},
+{id:18,w:"肚臍",p:"tōo-tsâi",m:"肚臍"},{id:19,w:"即擺",p:"tsit-pái",m:"這一次"},
+{id:20,w:"誠厲害",p:"tsiânn lī-hāi",m:"很厲害"}];
+const byId=id=>V.find(v=>v.id===id);
+const pad=n=>String(n).padStart(2,'0');
+const Q=[];
+// 一、聽音選詞 5題（播語詞錄音，選正確語詞）
+[[10,[8,10,19]],[13,[13,15,17]],[14,[16,14,18]],[11,[9,12,11]],[20,[20,12,19]]].forEach(([a,opts],i)=>{
+ Q.push({sec:"一、聽音選詞",title:`第 ${i+1} 題：聽老師唸，選出正確的語詞`,audio:`audio/${pad(a)}.mp3`,
+ opts:opts.map(id=>({label:byId(id).w,val:id})),ans:a,
+ explain:`答案是「${byId(a).w}」${byId(a).p}，意思是${byId(a).m}。`});});
+// 二、語詞意思配對 5題
+[[8,[8,9,19]],[15,[16,15,13]],[17,[18,14,17]],[19,[19,20,11]],[16,[15,16,14]]].forEach(([a,opts],i)=>{
+ Q.push({sec:"二、語詞意思配對",title:`第 ${i+6} 題：「${byId(a).w}」${byId(a).p} 是什麼意思？`,audio:`audio/${pad(a)}.mp3`,
+ opts:opts.map(id=>({label:byId(id).m,val:id})),ans:a,explain:`「${byId(a).w}」就是${byId(a).m}。`});});
+// 三、唸謠填空 5題
+[["秀才！秀才！騎馬＿＿來。",["瓏瓏","跋落","即擺"],0,"01"],
+ ["佇馬頂，＿＿；跋一下，真厲害。",["騎馬","跋落來","糊下頦"],1,"02"],
+ ["喙齒痛，糊＿＿。",["目眉","下頦","肚臍"],1,"03"],
+ ["目睭痛，糊＿＿。",["下頦","肚臍","目眉"],2,"04"],
+ ["即擺跋一下＿＿。",["真厲害","誠厲害","瓏瓏來"],1,"06"]].forEach(([t,opts,ans,au],i)=>{
+ Q.push({sec:"三、唸謠填空",title:`第 ${i+11} 題：${t}`,audio:`audio/${au}.mp3`,
+ opts:opts.map((o,j)=>({label:o,val:j})),ans,explain:`正確答案是「${opts[ans]}」，聽老師唸一遍就知影。`});});
+
+const quiz=document.getElementById('quiz');let curSec='',card=null;const chosen=new Array(Q.length).fill(null);
+Q.forEach((q,qi)=>{
+ if(q.sec!==curSec){curSec=q.sec;card=document.createElement('div');card.className='card';
+  card.innerHTML=`<h2>${curSec}</h2><p class="hint">按喇叭聽老師的聲音，再點答案。</p>`;quiz.appendChild(card);}
+ const d=document.createElement('div');d.className='q';
+ d.innerHTML=`<div class="qtitle">${q.title}</div><button class="play" type="button">🔊 聽老師唸</button><div class="opts"></div><div class="feedback"></div>`;
+ const audio=new Audio(q.audio);
+ d.querySelector('.play').onclick=()=>{audio.currentTime=0;audio.play().catch(()=>{});};
+ const box=d.querySelector('.opts');
+ q.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.val=o.val;
+  b.innerHTML=`<div>${o.label}</div>`;
+  b.onclick=()=>{chosen[qi]=o.val;box.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));};
+  box.appendChild(b);});
+ card.appendChild(d);q.el=d;});
+
+document.getElementById('submitBtn').onclick=()=>{
+ const un=chosen.filter(c=>c===null).length;
+ if(un>0&&!confirm(`還有 ${un} 題沒作答，確定要交卷嗎？`))return;
+ let right=0;
+ Q.forEach((q,qi)=>{const ok=chosen[qi]===q.ans;if(ok)right++;
+  q.el.querySelectorAll('.opt').forEach(b=>{const v=+b.dataset.val;
+   b.classList.remove('sel');
+   if(v===q.ans)b.classList.add('right');else if(v===chosen[qi])b.classList.add('wrong');});
+  const f=q.el.querySelector('.feedback');f.style.display='block';
+  f.textContent=(ok?'✔ 答對了！':'✘ 再想想。')+q.explain;f.style.color=ok?'#2a9d8f':'#e63946';});
+ const score=Math.round(right/Q.length*100);
+ document.getElementById('who').textContent=
+  [document.getElementById('school').value,document.getElementById('klass').value,document.getElementById('name').value].filter(Boolean).join('　')||'（未填學校班級姓名）';
+ document.getElementById('score').textContent=score+' 分';
+ document.getElementById('comment').textContent=`答對 ${right} / ${Q.length} 題。`+
+  (score>=90?'真𠢕！秀才騎馬瓏瓏來，共你拍噗仔。':score>=70?'不錯！閣聽一遍唸謠，會閣較𠢕。':'沒關係，轉去玩遊戲、聽唸謠，閣來挑戰一遍。');
+ const r=document.getElementById('result');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
+ document.getElementById('dl').onclick=()=>{
+  const txt=`秀才歌・線上評量成績單\n${document.getElementById('who').textContent}\n成績：${score} 分（答對 ${right}/${Q.length} 題）\n製作人：薛奕龍\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download='秀才歌-線上評量成績單.txt';a.click();};
+};
+</script></body></html>
